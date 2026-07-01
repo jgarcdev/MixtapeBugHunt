@@ -56,6 +56,7 @@ def updateListeningStreak(user: User, now: datetime) -> None:
   today = now.date()
 
   if user.lastListenedAt is None:
+    # First streak rule
     user.listeningStreak = 1
     user.lastListenedAt = now
     return
@@ -67,10 +68,11 @@ def updateListeningStreak(user: User, now: datetime) -> None:
   daysSinceLast = (today - lastDate).days
 
   if daysSinceLast == 0:
-    # Already updated today — no change needed
+    # Already updated today - no change needed
+    # Second streak rule
     return
-  elif daysSinceLast == 1 and today.weekday() != 0: user.listeningStreak += 1
-  else: user.listeningStreak = 1
+  elif daysSinceLast == 1: user.listeningStreak += 1 # Third streak rule
+  else: user.listeningStreak = 1 # Fourth streak rule
 
   user.lastListenedAt = now
 

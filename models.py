@@ -38,12 +38,12 @@ playlistEntries = db.Table(
 
 
 class User(db.Model):
-  id = db.Column(db.String(36), primary_key=True, default=generateUuid)
-  username = db.Column(db.String(64), unique=True, nullable=False)
-  email = db.Column(db.String(120), unique=True, nullable=False)
-  listeningStreak = db.Column(db.Integer, default=0)
-  lastListenedAt = db.Column(db.DateTime, nullable=True)
-  createdAt = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+  id:str = db.Column(db.String(36), primary_key=True, default=generateUuid)
+  username:str = db.Column(db.String(64), unique=True, nullable=False)
+  email:str = db.Column(db.String(120), unique=True, nullable=False)
+  listeningStreak:int = db.Column(db.Integer, default=0)
+  lastListenedAt:datetime = db.Column(db.DateTime, nullable=True)
+  createdAt:datetime = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
 
   # Relationships
   sharedSongs = db.relationship("Song", backref="sharedByUser", lazy=True)
@@ -69,19 +69,19 @@ class User(db.Model):
 
 
 class Tag(db.Model):
-  id = db.Column(db.String(36), primary_key=True, default=generateUuid)
-  name = db.Column(db.String(64), unique=True, nullable=False)
+  id:str = db.Column(db.String(36), primary_key=True, default=generateUuid)
+  name:str = db.Column(db.String(64), unique=True, nullable=False)
 
 
 class Song(db.Model):
-  id = db.Column(db.String(36), primary_key=True, default=generateUuid)
-  title = db.Column(db.String(200), nullable=False)
-  artist = db.Column(db.String(200), nullable=False)
-  album = db.Column(db.String(200), nullable=True)
-  genre = db.Column(db.String(100), nullable=True)
-  sharedBy = db.Column(db.String(36), db.ForeignKey("user.id"), nullable=False)
-  sharedAt = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
-  shareNote = db.Column(db.Text, nullable=True)
+  id:str = db.Column(db.String(36), primary_key=True, default=generateUuid)
+  title:str = db.Column(db.String(200), nullable=False)
+  artist:str = db.Column(db.String(200), nullable=False)
+  album:str = db.Column(db.String(200), nullable=True)
+  genre:str = db.Column(db.String(100), nullable=True)
+  sharedBy:str = db.Column(db.String(36), db.ForeignKey("user.id"), nullable=False)
+  sharedAt:datetime = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+  shareNote:str = db.Column(db.Text, nullable=True)
 
   # Relationships
   ratings = db.relationship("Rating", backref="song", lazy=True)
@@ -103,10 +103,10 @@ class Song(db.Model):
 
 
 class ListeningEvent(db.Model):
-  id = db.Column(db.String(36), primary_key=True, default=generateUuid)
-  userId = db.Column(db.String(36), db.ForeignKey("user.id"), nullable=False)
-  songId = db.Column(db.String(36), db.ForeignKey("song.id"), nullable=False)
-  listenedAt = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+  id:str = db.Column(db.String(36), primary_key=True, default=generateUuid)
+  userId:str = db.Column(db.String(36), db.ForeignKey("user.id"), nullable=False)
+  songId:str = db.Column(db.String(36), db.ForeignKey("song.id"), nullable=False)
+  listenedAt:datetime = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
 
   def to_dict(self):
     return {
@@ -118,11 +118,11 @@ class ListeningEvent(db.Model):
 
 
 class Rating(db.Model):
-  id = db.Column(db.String(36), primary_key=True, default=generateUuid)
-  userId = db.Column(db.String(36), db.ForeignKey("user.id"), nullable=False)
-  songId = db.Column(db.String(36), db.ForeignKey("song.id"), nullable=False)
-  score = db.Column(db.Integer, nullable=False)  # 1–5
-  ratedAt = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+  id:str = db.Column(db.String(36), primary_key=True, default=generateUuid)
+  userId:str = db.Column(db.String(36), db.ForeignKey("user.id"), nullable=False)
+  songId:str = db.Column(db.String(36), db.ForeignKey("song.id"), nullable=False)
+  score:int = db.Column(db.Integer, nullable=False)  # 1–5
+  ratedAt:datetime = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
 
   __table_args__ = (
     db.UniqueConstraint("userId", "songId", name="uniqueUserSongRating"),
@@ -139,11 +139,11 @@ class Rating(db.Model):
 
 
 class Playlist(db.Model):
-  id = db.Column(db.String(36), primary_key=True, default=generateUuid)
-  name = db.Column(db.String(200), nullable=False)
-  createdBy = db.Column(db.String(36), db.ForeignKey("user.id"), nullable=False)
-  createdAt = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
-  isCollaborative = db.Column(db.Boolean, default=True)
+  id:str = db.Column(db.String(36), primary_key=True, default=generateUuid)
+  name:str = db.Column(db.String(200), nullable=False)
+  createdBy:str = db.Column(db.String(36), db.ForeignKey("user.id"), nullable=False)
+  createdAt:datetime = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+  isCollaborative:bool = db.Column(db.Boolean, default=True)
 
   songs = db.relationship("Song", secondary=playlistEntries, lazy="subquery")
 
@@ -158,12 +158,12 @@ class Playlist(db.Model):
 
 
 class Notification(db.Model):
-  id = db.Column(db.String(36), primary_key=True, default=generateUuid)
-  userId = db.Column(db.String(36), db.ForeignKey("user.id"), nullable=False)
-  notificationType = db.Column(db.String(64), nullable=False)
-  body = db.Column(db.Text, nullable=False)
-  createdAt = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
-  read = db.Column(db.Boolean, default=False)
+  id:str = db.Column(db.String(36), primary_key=True, default=generateUuid)
+  userId:str = db.Column(db.String(36), db.ForeignKey("user.id"), nullable=False)
+  notificationType:str = db.Column(db.String(64), nullable=False)
+  body:str = db.Column(db.Text, nullable=False)
+  createdAt:datetime = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+  read:bool = db.Column(db.Boolean, default=False)
 
   def to_dict(self):
     return {

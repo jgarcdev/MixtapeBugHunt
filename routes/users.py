@@ -20,8 +20,8 @@ def getUser(userId):
 @usersBp.route("/<userId>/streak")
 def streak(userId):
   try:
-    current_streak = getStreak(userId)
-    return jsonify({"userId": userId, "streak": current_streak})
+    currentStreak = getStreak(userId)
+    return jsonify({"userId": userId, "streak": currentStreak})
   except ValueError as e:
     return jsonify({"error": str(e)}), 404
 

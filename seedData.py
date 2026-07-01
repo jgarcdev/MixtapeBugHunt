@@ -85,21 +85,21 @@ def seed():
       db.session.add(s)
       allSongs.append((s, []))
 
-    for title, artist, genre, tag_list in songDataOneTag:
+    for title, artist, genre, tagList in songDataOneTag:
       s = Song(title=title, artist=artist, genre=genre, sharedBy=users[1].id, sharedAt=now - timedelta(days=3))
       db.session.add(s)
-      allSongs.append((s, tag_list))
+      allSongs.append((s, tagList))
 
-    for title, artist, genre, tag_list in songDataMultiTags:
+    for title, artist, genre, tagList in songDataMultiTags:
       s = Song(title=title, artist=artist, genre=genre, sharedBy=users[2].id, sharedAt=now - timedelta(days=1))
       db.session.add(s)
-      allSongs.append((s, tag_list))
+      allSongs.append((s, tagList))
 
     db.session.flush()
 
-    for song, tag_list in allSongs:
-      for tag_name in tag_list:
-        db.session.execute(songTags.insert().values(songId=song.id, tagId=tags[tag_name].id))
+    for song, tagList in allSongs:
+      for tagName in tagList:
+        db.session.execute(songTags.insert().values(songId=song.id, tagId=tags[tagName].id))
 
     # --- Listening Events ---
     # Recent events (within the past 30 minutes) — should appear in "listening now"

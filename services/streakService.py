@@ -61,8 +61,7 @@ def updateListeningStreak(user: User, now: datetime) -> None:
     return
 
   lastListened = user.lastListenedAt
-  if lastListened.tzinfo is None:
-    lastListened = lastListened.replace(tzinfo=timezone.utc)
+  if lastListened.tzinfo is None: lastListened = lastListened.replace(tzinfo=timezone.utc)
 
   lastDate = lastListened.date()
   daysSinceLast = (today - lastDate).days
@@ -70,7 +69,7 @@ def updateListeningStreak(user: User, now: datetime) -> None:
   if daysSinceLast == 0:
     # Already updated today — no change needed
     return
-  elif daysSinceLast == 1 and today.weekday() != 6: user.listeningStreak += 1
+  elif daysSinceLast == 1 and today.weekday() != 0: user.listeningStreak += 1
   else: user.listeningStreak = 1
 
   user.lastListenedAt = now

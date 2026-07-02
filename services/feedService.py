@@ -5,15 +5,16 @@ Handles the "Friends Listening Now" feed and activity feed logic.
 """
 
 from datetime import datetime, timedelta, timezone
+from typing import Any
 from sqlalchemy import desc
 from app import db
 from models import User, Song, ListeningEvent
 
 
-RECENT_THRESHOLD = timedelta(hours=24)
+RECENT_THRESHOLD = timedelta(minutes=30)
 
 
-def getFriendsListeningNow(userId: str) -> list[dict]:
+def getFriendsListeningNow(userId: str) -> list[dict[str, Any]]:
   """
   Return a list of friends who have listened to something recently,
   along with the song they were listening to.
@@ -42,7 +43,7 @@ def getFriendsListeningNow(userId: str) -> list[dict]:
 
   # Deduplicate: only show the most recent song per friend
   seenFriends = set()
-  result = []
+  result:list[dict[str,Any]] = []
   for event in recentEvents:
     if event.userId not in seenFriends:
       seenFriends.add(event.userId)

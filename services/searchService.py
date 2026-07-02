@@ -4,11 +4,15 @@ services/search_service.py — Mixtape
 Handles song search logic.
 """
 
+from typing import Any
+
+from sqlalchemy import select
+
 from app import db
 from models import Song, Tag, songTags
 
 
-def searchSongs(query: str) -> list[dict]:
+def searchSongs(query: str) -> list[dict[str,Any]]:
   """
   Search for songs by title or artist name.
 
@@ -22,12 +26,12 @@ def searchSongs(query: str) -> list[dict]:
       A list of song dicts. Each dict includes all song fields plus a
       'tags' list of tag name strings.
   """
-  results = (
-    db.session.query(Song)
+  stmt = (
+    select(Song)
       .outerjoin(songTags, Song.id == songTags.c.songId)
-      .filter(db.or_(Song.title.ilike(f"%{query}%"), Song.artist.ilike(f"%{query}%")))
-      .all()
+      .where(db.or_(Song.title.ilike(f"%{query}%"), Song.artist.ilike(f"%{query}%")))
   )
+  results = db.session.execute(stmt).scalars().unique().all()
 
   return [song.to_dict() for song in results]
 

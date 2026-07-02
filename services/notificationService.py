@@ -106,6 +106,14 @@ def rateSong(userId: str, songId: str, score: int) -> Rating:
 
   db.session.commit()
 
+  # Also need to notify the person who shared the song (if it wasn't them who rated it)
+  if song.sharedBy != userId:
+    createNotification(
+      userId=song.sharedBy,
+      notificationType="songRated",
+      body=f"{rater.username} rated your song '{song.title}' {score}/5."
+    )
+
   return rating
 
 

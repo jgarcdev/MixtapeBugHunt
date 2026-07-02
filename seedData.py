@@ -78,7 +78,7 @@ def seed():
       ("Frequencies",          "Static Era",        "electronic", ["electronic", "lo-fi", "indie"]),
     ]
 
-    allSongs = []
+    allSongs:list[tuple[Song,list[str]]] = []
 
     for title, artist, genre in songDataNoTags:
       s = Song(title=title, artist=artist, genre=genre, sharedBy=users[0].id, sharedAt=now - timedelta(days=5))

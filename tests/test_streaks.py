@@ -94,3 +94,18 @@ def test_streakIncrementsOnSunday(app, user):
 
     updateListeningStreak(u, sunday)
     assert u.listeningStreak == 2  # Should increment, not reset
+
+def test_streakIncrementsOnNewWeek(app, user):
+  """
+  Listening on Sunday and then Monday should increment the streak.
+  """
+  with app.app_context():
+    u = db.session.get(User, user.id)
+    sunday = datetime(2024, 6, 16, 12, 0, 0, tzinfo=timezone.utc)    # weekday() == 6
+    monday = datetime(2024, 6, 17, 12, 0, 0, tzinfo=timezone.utc)    # weekday() == 0
+
+    updateListeningStreak(u, sunday)
+    assert u.listeningStreak == 1
+
+    updateListeningStreak(u, monday)
+    assert u.listeningStreak == 2  # Should increment to 2

@@ -6,8 +6,8 @@ Notifications are generated when friends interact with a user's shared songs.
 """
 
 from app import db
-from models import Notification, Song, User, Rating
-from sqlalchemy import desc
+from models import Notification, Song, User, Rating, playlistEntries
+from sqlalchemy import desc, func
 
 
 def createNotification(userId: str, notificationType: str, body: str) -> Notification:
@@ -52,7 +52,17 @@ def addToPlaylist(playlistId: str, songId: str, addedByUserId: str) -> None:
 
   # Add the song to the playlist
   if song not in playlist.songs:
-    playlist.songs.append(song)
+    nextPosition = db.session.query(func.coalesce(func.max(playlistEntries.c.position), 0)).filter(
+      playlistEntries.c.playlistId == playlistId
+    ).scalar() + 1
+    db.session.execute(
+      playlistEntries.insert().values(
+        playlistId=playlistId,
+        songId=songId,
+        position=nextPosition,
+        addedBy=addedByUserId,
+      )
+    )
     db.session.commit()
 
   # Notify the person who originally shared the song (if it wasn't them who added it)

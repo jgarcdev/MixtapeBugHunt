@@ -58,7 +58,7 @@ def getPlaylistSongs(playlistId: str) -> list[dict]:
       .all()
   )
 
-  return [song.to_dict() for song in songs[:-1]]
+  return [song.to_dict() for song in songs]
 
 
 def getPlaylist(playlistId: str) -> dict:
